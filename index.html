@@ -1,47 +1,33 @@
-s.pi
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S-Pi Store</title>
-    <!-- Nhúng SDK chính thức của Pi Network -->
-    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-    <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background-color: #f4f4f9; }
-        .card { background: white; padding: 20px; border-radius: 12px; max-width: 400px; margin: 0 auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        button { background-color: #673ab7; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 8px; cursor: pointer; margin-top: 15px; }
-        button:hover { background-color: #512da8; }
-        #user-info { margin-top: 15px; font-weight: bold; color: #2e7d32; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h1>S-Pi Store</h1>
-        <p>Chào mừng bạn đến với cửa hàng mua sắm bằng Pi!</p>
-        <button onclick="loginPi()">Đăng nhập bằng Ví Pi</button>
-        <div id="user-info"></div>
-    </div>
-
-    <script>
-        // Khởi tạo Pi SDK
-        const Pi = window.Pi;
-        Pi.init({ version: "2.0", sandbox: true }); // Chuyển sandbox: false khi chạy Mainnet chính thức
-
-        async function loginPi() {
-            try {
-                const scopes = ['username', 'payments'];
-                function onIncompletePaymentFound(payment) {
-                    console.log("Tìm thấy giao dịch chưa hoàn tất:", payment);
-                }
-
-                const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
-                document.getElementById('user-info').innerText = "Xin chào: " + auth.user.username;
-            } catch (err) {
-                console.error("Lỗi đăng nhập:", err);
-                alert("Không thể kết nối tài khoản Pi!");
-            }
-        }
-    </script>
-</body>
-</html>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S-Pi Store | Cửa hàng trong hệ sinh thái Pi</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+:root{--purple:#673ab7;--deep:#4c258c;--bg:#f6f3fb;--ink:#241b33;--muted:#6e657c;--line:#e6deef;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}header{background:linear-gradient(135deg,#5c2ca0,#8662d4);color:white;padding:25px 18px 32px;text-align:center}header h1{margin:0 0 7px;font-size:28px}header p{margin:0;opacity:.94}.wrap{max-width:820px;margin:auto;padding:16px}.panel{background:white;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 3px 12px #241b3310}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:10px;padding:12px 16px;background:var(--purple);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#eee7f8;color:var(--deep)}.btn:disabled{opacity:.5}.status{color:var(--muted);font-size:14px;margin-top:9px}.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.product{border:1px solid var(--line);border-radius:14px;padding:14px}.product h3{margin:0 0 6px}.price{font-weight:bold;color:var(--deep);margin:8px 0}.small{font-size:13px;color:var(--muted)}input,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:5px 0}textarea{min-height:100px}.hidden{display:none}.notice{background:#fff7df;border:1px solid #eed28a;border-radius:12px;padding:12px;font-size:14px}.foot{font-size:12px;color:var(--muted);text-align:center;padding:18px}.cartline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+</style>
+</head><body>
+<header><h1>🟣 S-Pi Store</h1><p>Cửa hàng & gửi yêu cầu mua hàng</p></header>
+<div class="wrap">
+<div class="panel"><div class="row"><button id="login" class="btn">Đăng nhập bằng Pi</button><button id="logout" class="btn secondary hidden">Đăng xuất</button></div><div id="user" class="status">Bạn chưa đăng nhập.</div><div id="sdkstatus" class="status">Pi SDK đang kiểm tra…</div></div>
+<div class="notice"><b>Thông tin:</b> Đây là cửa hàng mẫu đang được hoàn thiện. Hiện website hỗ trợ xem danh mục, giỏ hàng và tạo yêu cầu mua hàng; chưa có thanh toán Pi thật.</div>
+<div class="panel"><h2>Danh mục sản phẩm</h2><p class="small">Các mục dưới đây là sản phẩm mẫu để chủ cửa hàng thay bằng hàng hóa thật.</p><div class="products" id="products"></div></div>
+<div class="panel"><h2>Giỏ hàng / Yêu cầu mua</h2><div id="cart"></div><label>Họ tên (tùy chọn)<input id="buyer" placeholder="Tên của bạn"></label><label>Thông tin liên hệ (tùy chọn)<input id="contact" placeholder="Số điện thoại / email / username"></label><label>Ghi chú<textarea id="note" placeholder="Số lượng, màu, địa chỉ nhận…"></textarea></label><button id="request" class="btn">Tạo yêu cầu mua hàng</button><p id="requeststatus" class="status"></p></div>
+<div class="panel"><h2>Chủ cửa hàng: thay sản phẩm</h2><p class="small">Nhập tên, mô tả và giá rồi bấm thêm. Danh mục lưu trên thiết bị/browser này (local), không đồng bộ lên máy khác.</p><input id="pname" placeholder="Tên sản phẩm"><input id="pdesc" placeholder="Mô tả"><input id="pprice" placeholder="Giá hiển thị (ví dụ: 10 Pi hoặc 100.000đ)"><button id="add" class="btn secondary">Thêm sản phẩm vào danh mục</button><button id="reset" class="btn secondary">Khôi phục danh mục mẫu</button></div>
+<div class="foot">S-Pi Store • Bản chức năng ban đầu. Đăng nhập Pi ở giao diện chưa thay thế việc xác minh người dùng phía máy chủ; thanh toán Pi thật cần backend phê duyệt và hoàn tất giao dịch.</div></div>
+<script>
+const DEMO=[{id:1,name:'Sản phẩm mẫu 1',desc:'Thay bằng mặt hàng thật của cửa hàng.',price:'Giá chưa cập nhật'},{id:2,name:'Sản phẩm mẫu 2',desc:'Thêm mô tả, hình thức giao nhận và giá thật.',price:'Giá chưa cập nhật'},{id:3,name:'Sản phẩm mẫu 3',desc:'Dùng nút thêm sản phẩm ở phần chủ cửa hàng.',price:'Giá chưa cập nhật'}];
+let items=JSON.parse(localStorage.getItem('spi_items')||'null')||DEMO;let cart={};let pioneer=null;
+function save(){localStorage.setItem('spi_items',JSON.stringify(items));render()}
+function render(){document.getElementById('products').innerHTML=items.map(p=>`<article class="product"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="price">${esc(p.price)}</div><button class="btn" onclick="addCart(${p.id})">Thêm vào giỏ</button></article>`).join('');let entries=Object.entries(cart).filter(([id,q])=>q>0);document.getElementById('cart').innerHTML=entries.length?entries.map(([id,q])=>{let p=items.find(x=>x.id==id);return `<div class="cartline"><span>${esc(p?.name||'Sản phẩm')} × ${q}</span><span><button class="btn secondary" onclick="qty(${id},-1)">−</button> <button class="btn secondary" onclick="qty(${id},1)">+</button></span></div>`}).join(''):'<p class="small">Giỏ hàng đang trống.</p>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.addCart=id=>{cart[id]=(cart[id]||0)+1;render()};window.qty=(id,d)=>{cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];render()};
+try{if(window.Pi){Pi.init({version:'2.0',sandbox:false});document.getElementById('sdkstatus').textContent='Pi SDK đã khởi tạo ở chế độ production (sandbox=false). Mở bằng Pi Browser để thử đăng nhập.'}else{document.getElementById('sdkstatus').textContent='Không thấy Pi SDK. Hãy mở website trong Pi Browser và kiểm tra kết nối.'}}catch(e){document.getElementById('sdkstatus').textContent='Pi SDK chưa khởi tạo: '+e.message}
+document.getElementById('login').onclick=async()=>{try{if(!window.Pi)throw new Error('Pi SDK không khả dụng. Hãy mở bằng Pi Browser.');const auth=await Pi.authenticate(['username'],()=>{});pioneer=auth.user;document.getElementById('user').textContent='Đã đăng nhập giao diện: '+(pioneer.username||'Pioneer');document.getElementById('login').classList.add('hidden');document.getElementById('logout').classList.remove('hidden')}catch(e){document.getElementById('user').textContent='Đăng nhập chưa thành công: '+e.message}};
+document.getElementById('logout').onclick=()=>{pioneer=null;document.getElementById('user').textContent='Bạn chưa đăng nhập.';document.getElementById('login').classList.remove('hidden');document.getElementById('logout').classList.add('hidden')};
+document.getElementById('add').onclick=()=>{let name=document.getElementById('pname').value.trim(),desc=document.getElementById('pdesc').value.trim(),price=document.getElementById('pprice').value.trim();if(!name){alert('Nhập tên sản phẩm trước.');return}items.push({id:Date.now(),name,desc:desc||'Chưa có mô tả.',price:price||'Liên hệ báo giá'});save();document.getElementById('pname').value='';document.getElementById('pdesc').value='';document.getElementById('pprice').value=''};
+document.getElementById('reset').onclick=()=>{if(confirm('Khôi phục danh mục mẫu?')){items=DEMO;cart={};save()}};
+document.getElementById('request').onclick=()=>{let entries=Object.entries(cart);if(!entries.length){document.getElementById('requeststatus').textContent='Giỏ hàng trống — thêm sản phẩm trước.';return}let lines=entries.map(([id,q])=>{let p=items.find(x=>x.id==id);return `${p?.name||'Sản phẩm'} x${q} — ${p?.price||''}`});let text=`YÊU CẦU MUA HÀNG S-Pi Store\n${lines.join('\n')}\nTên: ${document.getElementById('buyer').value}\nLiên hệ: ${document.getElementById('contact').value}\nGhi chú: ${document.getElementById('note').value}\nPioneer: ${pioneer?.username||'Chưa đăng nhập'}`;navigator.clipboard?.writeText(text).then(()=>{}).catch(()=>{});document.getElementById('requeststatus').textContent='Đã tạo nội dung yêu cầu. Nếu tự động sao chép không hoạt động, giữ và sao chép nội dung bên dưới để gửi cho người bán.';let box=document.createElement('textarea');box.value=text;box.style.marginTop='12px';document.getElementById('requeststatus').appendChild(box);cart={};render()};render();
+</script></body></html>
